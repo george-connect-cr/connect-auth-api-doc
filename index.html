@@ -214,6 +214,7 @@ p{color:var(--text-muted);line-height:1.7;margin-bottom:12px}
   <div class="sidebar-section">
     <div class="sidebar-label">Overview</div>
     <a href="#overview" class="sidebar-link active">Introduction</a>
+    <a href="#quickstart" class="sidebar-link">Quickstart</a>
     <a href="#architecture" class="sidebar-link">Architecture</a>
     <a href="#environments" class="sidebar-link">Environment vars</a>
   </div>
@@ -254,6 +255,84 @@ p{color:var(--text-muted);line-height:1.7;margin-bottom:12px}
     <div class="hero-meta">
       <div class="meta-item"><div class="meta-dot dot-green"></div>Production · East US 2</div>
       <div class="meta-item"><div class="meta-dot dot-blue"></div>Azure Functions v4 · Node.js 22</div>
+    </div>
+  </div>
+
+  <!-- QUICKSTART -->
+  <div class="section" id="quickstart">
+    <div class="section-title">Quickstart</div>
+    <h2>Integrate in 3 steps</h2>
+    <p>Every Connect app follows the same pattern. Firebase handles the login UI — this API handles everything after.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>User logs in with Firebase (client-side)</h3>
+          <p>Your app uses the Firebase SDK to trigger Google SSO. This runs in the browser — it opens the Google account selector and returns an ID Token when the user authenticates. This step has nothing to do with this API.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">javascript</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+            <pre><code><span class="k">import</span> { getAuth, signInWithPopup, GoogleAuthProvider } <span class="k">from</span> <span class="s">'firebase/auth'</span>;
+
+<span class="k">const</span> auth     = <span class="n">getAuth</span>();
+<span class="k">const</span> provider = <span class="k">new</span> <span class="n">GoogleAuthProvider</span>();
+
+<span class="cm">// Opens the Google account picker in the browser:</span>
+<span class="k">const</span> result  = <span class="k">await</span> <span class="n">signInWithPopup</span>(auth, provider);
+<span class="k">const</span> idToken = <span class="k">await</span> result.user.<span class="n">getIdToken</span>(); <span class="cm">// ← this is what you send to the API</span></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Call <code style="font-family:var(--mono);font-size:13px;color:var(--accent-text)">/auth/session</code> with the ID Token</h3>
+          <p>Send the token and your app's UUID to the API. It verifies the token server-side, resolves the user's role, and returns the full permission map for your app in one call. This replaces any manual Supabase lookup or hardcoded RBAC in your app.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">javascript</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+            <pre><code><span class="k">const</span> res = <span class="k">await</span> <span class="n">fetch</span>(<span class="s">'https://connect-it-auth-api-cjd8hqduekeagnc0.eastus2-01.azurewebsites.net/api/auth/session'</span>, {
+  headers: {
+    <span class="s">'Authorization'</span>: <span class="s">`Bearer ${idToken}`</span>,  <span class="cm">// from step 1</span>
+    <span class="s">'X-App-ID'</span>: <span class="s">'your-app-uuid-from-supabase'</span>
+  }
+});
+
+<span class="k">const</span> session = <span class="k">await</span> res.<span class="n">json</span>();
+<span class="cm">// session.user        → { email, name, role, country, lane }</span>
+<span class="cm">// session.permissions → { page: { feature: true/false } }</span></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Use <code style="font-family:var(--mono);font-size:13px;color:var(--text)">session.permissions</code> to control your UI</h3>
+          <p>The permissions object tells you exactly what this user can see and do in your app. No additional calls needed — everything came back in step 2.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">javascript</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+            <pre><code><span class="cm">// Show or hide any feature based on permissions:</span>
+<span class="k">if</span> (session.permissions.<span class="n">app</span>?.<span class="n">po_builder</span>) {
+  <span class="n">showPoBuilderButton</span>();
+}
+
+<span class="k">if</span> (session.permissions.<span class="n">reportes</span>?.<span class="n">ver_equipo</span>) {
+  <span class="n">loadTeamReport</span>();
+}
+
+<span class="cm">// Helper for repeated checks:</span>
+<span class="k">const</span> <span class="n">can</span> = (page, feature) => !!(session.permissions[page]?.[feature]);
+
+<span class="n">can</span>(<span class="s">'app'</span>, <span class="s">'dashboard'</span>);     <span class="cm">// true or false</span>
+<span class="n">can</span>(<span class="s">'reportes'</span>, <span class="s">'coaching'</span>); <span class="cm">// true or false</span></code></pre>
+          </div>
+          <div class="callout callout-info" style="margin-top:12px">
+            <div class="callout-icon">ℹ</div>
+            <div class="callout-text"><strong>That's it.</strong> Your app doesn't need to know Supabase exists, doesn't need to query roles manually, and doesn't need to maintain any RBAC logic. Permission changes in Supabase are reflected automatically on the next session call.</div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
