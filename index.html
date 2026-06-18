@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect Auth API — Developer Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0d;
+  --bg-surface:#141414;
+  --bg-card:#1a1a1a;
+  --bg-code:#111;
+  --border:#2a2a2a;
+  --border-light:#333;
+  --text:#e8e8e8;
+  --text-muted:#888;
+  --text-dim:#555;
+  --accent:#6ee7b7;
+  --accent-dim:#1a3d2e;
+  --accent-text:#34d399;
+  --blue:#60a5fa;
+  --blue-dim:#1e3a5f;
+  --amber:#fbbf24;
+  --amber-dim:#3d2e0a;
+  --red:#f87171;
+  --red-dim:#3d1a1a;
+  --purple:#a78bfa;
+  --purple-dim:#2d1f5e;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Inter',sans-serif;
+  --radius:6px;
+  --radius-lg:10px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{width:240px;min-width:240px;background:var(--bg-surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.logo-name{font-size:13px;font-weight:600;color:var(--text);letter-spacing:.01em}
+.logo-version{font-size:11px;color:var(--text-dim);font-family:var(--mono);margin-top:2px}
+.sidebar-section{padding:20px 0 8px}
+.sidebar-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);padding:0 20px 8px}
+.sidebar-link{display:flex;align-items:center;gap:8px;padding:6px 20px;color:var(--text-muted);text-decoration:none;font-size:13px;transition:color .15s,background .15s;border-left:2px solid transparent}
+.sidebar-link:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.sidebar-link.active{color:var(--accent-text);border-left-color:var(--accent);background:rgba(110,231,183,.05)}
+.method-badge{font-size:10px;font-family:var(--mono);font-weight:500;padding:2px 5px;border-radius:3px;line-height:1}
+.badge-get{background:rgba(96,165,250,.15);color:var(--blue)}
+.badge-post{background:rgba(167,139,250,.15);color:var(--purple)}
+
+/* Main */
+.main{flex:1;overflow-y:auto}
+.content{max-width:860px;padding:48px 48px 80px;margin:0 auto}
+
+/* Hero */
+.hero{padding-bottom:40px;border-bottom:1px solid var(--border);margin-bottom:48px}
+.hero-eyebrow{font-size:11px;font-family:var(--mono);color:var(--accent-text);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.hero-title{font-size:32px;font-weight:600;color:#fff;line-height:1.2;margin-bottom:12px;letter-spacing:-.02em}
+.hero-sub{font-size:15px;color:var(--text-muted);line-height:1.7;max-width:560px}
+.hero-meta{display:flex;gap:24px;margin-top:24px}
+.meta-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-dim)}
+.meta-dot{width:6px;height:6px;border-radius:50%}
+.dot-green{background:#22c55e}
+.dot-blue{background:var(--blue)}
+
+/* Section headers */
+.section{margin-bottom:56px}
+.section-title{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+h2{font-size:20px;font-weight:600;color:#fff;margin-bottom:8px;letter-spacing:-.01em}
+h3{font-size:15px;font-weight:500;color:var(--text);margin-bottom:12px}
+p{color:var(--text-muted);line-height:1.7;margin-bottom:12px}
+
+/* Flow diagram */
+.flow{display:flex;align-items:center;gap:0;margin:24px 0;overflow-x:auto;padding-bottom:4px}
+.flow-node{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;min-width:120px;text-align:center;flex-shrink:0}
+.flow-node-label{font-size:11px;color:var(--text-dim);margin-bottom:2px}
+.flow-node-name{font-size:12px;font-weight:500;color:var(--text)}
+.flow-node.accent{border-color:rgba(110,231,183,.3);background:rgba(110,231,183,.05)}
+.flow-node.accent .flow-node-name{color:var(--accent-text)}
+.flow-arrow{color:var(--text-dim);font-size:16px;padding:0 4px;flex-shrink:0}
+
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:16px;padding:20px 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step-num{width:24px;height:24px;min-width:24px;border-radius:50%;border:1px solid var(--border-light);display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--mono);color:var(--text-dim);margin-top:2px}
+.step-body h3{margin-bottom:4px}
+
+/* Endpoint cards */
+.endpoint{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:24px;overflow:hidden}
+.endpoint-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+.endpoint-header:hover{background:rgba(255,255,255,.02)}
+.method{font-family:var(--mono);font-size:12px;font-weight:500;padding:3px 8px;border-radius:4px;min-width:44px;text-align:center}
+.method.GET{background:var(--blue-dim);color:var(--blue)}
+.method.POST{background:var(--purple-dim);color:var(--purple)}
+.endpoint-path{font-family:var(--mono);font-size:13px;color:var(--text)}
+.endpoint-desc{font-size:12px;color:var(--text-dim);margin-left:auto}
+.endpoint-body{padding:20px}
+
+/* Params table */
+.param-table{width:100%;border-collapse:collapse;margin-bottom:16px}
+.param-table th{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.param-table td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+.param-table tr:last-child td{border-bottom:none}
+.param-name{font-family:var(--mono);color:var(--text);font-size:12px}
+.param-type{font-family:var(--mono);font-size:11px;color:var(--text-dim);background:rgba(255,255,255,.05);padding:1px 5px;border-radius:3px}
+.param-req{font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:3px;background:rgba(251,191,36,.1);color:var(--amber)}
+.param-opt{font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:3px;background:rgba(255,255,255,.05);color:var(--text-dim)}
+.param-desc{color:var(--text-muted);font-size:13px}
+
+/* Code blocks */
+.code-block{background:var(--bg-code);border:1px solid var(--border);border-radius:var(--radius);font-family:var(--mono);font-size:12px;line-height:1.7;overflow-x:auto;margin:12px 0}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+.code-lang{font-size:10px;color:var(--text-dim);letter-spacing:.05em;text-transform:uppercase}
+.copy-btn{font-size:10px;color:var(--text-dim);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:3px;transition:color .15s}
+.copy-btn:hover{color:var(--text)}
+.code-block pre{padding:14px;overflow-x:auto}
+.code-block code{white-space:pre}
+.k{color:#c792ea}.s{color:#c3e88d}.cm{color:#546e7a;font-style:italic}.n{color:#82aaff}.p{color:var(--text-muted)}
+
+/* Response blocks */
+.response-tabs{display:flex;gap:2px;margin-bottom:12px}
+.rtab{font-size:11px;font-family:var(--mono);padding:4px 10px;border-radius:4px;cursor:pointer;border:1px solid transparent;color:var(--text-dim);background:none;transition:all .15s}
+.rtab.active{border-color:var(--border-light);color:var(--text);background:var(--bg-card)}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:4px;margin-bottom:8px}
+.status-200{background:rgba(34,197,94,.1);color:#4ade80}
+.status-4xx{background:rgba(248,113,113,.1);color:var(--red)}
+
+/* Error table */
+.error-grid{display:grid;grid-template-columns:auto auto 1fr;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.error-grid-header{display:contents}
+.error-grid-header span{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);padding:8px 12px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border)}
+.error-row{display:contents}
+.error-row span{padding:10px 12px;border-bottom:1px solid var(--border);font-size:12px;display:flex;align-items:center}
+.error-row:last-child span{border-bottom:none}
+.error-code{font-family:var(--mono);color:var(--text)}
+.error-status{font-family:var(--mono)}
+.s400{color:var(--amber)}.s401{color:var(--red)}.s403{color:var(--red)}.s500{color:#f472b6}
+.error-msg{color:var(--text-muted)}
+
+/* Supabase steps */
+.db-step{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px}
+.db-step-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.db-step-num{background:var(--accent-dim);color:var(--accent-text);font-family:var(--mono);font-size:11px;font-weight:600;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.db-step-title{font-size:14px;font-weight:500;color:var(--text)}
+
+/* Env table */
+.env-table{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.env-table th{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);padding:8px 14px;text-align:left;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border)}
+.env-table td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+.env-table tr:last-child td{border-bottom:none}
+.env-key{font-family:var(--mono);font-size:12px;color:var(--accent-text)}
+.env-required{font-size:10px;font-family:var(--mono);padding:1px 5px;border-radius:3px;background:rgba(251,191,36,.1);color:var(--amber)}
+
+/* Playground */
+.playground{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-top:24px}
+.playground-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.playground-title{font-size:13px;font-weight:500;color:var(--text)}
+.playground-live{font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:3px;background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.playground-body{padding:20px}
+.field-group{margin-bottom:16px}
+.field-label{font-size:11px;font-weight:500;color:var(--text-dim);margin-bottom:6px;display:block;letter-spacing:.03em;text-transform:uppercase}
+.field-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .15s}
+.field-input:focus{border-color:var(--border-light)}
+.field-input::placeholder{color:var(--text-dim)}
+.field-hint{font-size:11px;color:var(--text-dim);margin-top:4px}
+.pg-send-btn{background:var(--accent-dim);border:1px solid rgba(110,231,183,.2);color:var(--accent-text);padding:9px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.pg-send-btn:hover{background:rgba(110,231,183,.15);border-color:rgba(110,231,183,.35)}
+.pg-send-btn:disabled{opacity:.4;cursor:not-allowed}
+.pg-method-row{display:flex;gap:8px;margin-bottom:16px}
+.pg-method-btn{padding:6px 14px;border-radius:var(--radius);font-family:var(--mono);font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:none;color:var(--text-dim);transition:all .15s}
+.pg-method-btn.active-get{border-color:var(--blue-dim);background:var(--blue-dim);color:var(--blue)}
+.pg-method-btn.active-post{border-color:var(--purple-dim);background:var(--purple-dim);color:var(--purple)}
+.pg-response{margin-top:16px;border-top:1px solid var(--border);padding-top:16px}
+.pg-response-status{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pg-response-code{font-family:var(--mono);font-size:12px;padding:3px 8px;border-radius:4px}
+.pg-response-time{font-size:11px;color:var(--text-dim);font-family:var(--mono)}
+.pg-response-body{background:var(--bg-code);border:1px solid var(--border);border-radius:var(--radius);padding:14px;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--text-muted);white-space:pre-wrap;max-height:280px;overflow-y:auto;min-height:60px}
+
+/* Info callouts */
+.callout{border-radius:var(--radius);padding:12px 14px;margin:16px 0;display:flex;gap:10px;align-items:flex-start}
+.callout-info{background:var(--blue-dim);border:1px solid rgba(96,165,250,.2)}
+.callout-warn{background:var(--amber-dim);border:1px solid rgba(251,191,36,.2)}
+.callout-icon{font-size:14px;margin-top:1px;flex-shrink:0}
+.callout-text{font-size:13px;color:var(--text-muted);line-height:1.6}
+.callout-text strong{color:var(--text);font-weight:500}
+
+/* Token highlight */
+.token-key{color:#c792ea}.token-str{color:#c3e88d}.token-num{color:#f78c6c}.token-bool{color:#82aaff}.token-null{color:var(--text-dim)}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .content{padding:24px 20px 60px}
+}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-dot"></div>
+      <span class="logo-name">connect-auth-api</span>
+    </div>
+    <div class="logo-version">v1.0 · Azure Functions</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Overview</div>
+    <a href="#overview" class="sidebar-link active">Introduction</a>
+    <a href="#architecture" class="sidebar-link">Architecture</a>
+    <a href="#environments" class="sidebar-link">Environment vars</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Endpoints</div>
+    <a href="#auth-session" class="sidebar-link">
+      <span class="method-badge badge-get">GET</span>
+      /auth/session
+    </a>
+    <a href="#auth-validate" class="sidebar-link">
+      <span class="method-badge badge-post">POST</span>
+      /auth/validate
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Error reference</div>
+    <a href="#errors" class="sidebar-link">Error codes</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Integration</div>
+    <a href="#supabase-setup" class="sidebar-link">Add an application</a>
+    <a href="#client-guide" class="sidebar-link">Client guide</a>
+    <a href="#playground" class="sidebar-link">Playground</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <!-- HERO -->
+  <div class="hero" id="overview">
+    <div class="hero-eyebrow">Connect Infrastructure</div>
+    <h1 class="hero-title">Auth API Reference</h1>
+    <p class="hero-sub">Centralized authentication and authorization for all Connect applications. Verifies Firebase identity tokens, enforces domain restriction, and resolves granular feature permissions from Supabase RBAC — so individual apps don't have to.</p>
+    <div class="hero-meta">
+      <div class="meta-item"><div class="meta-dot dot-green"></div>Production · East US 2</div>
+      <div class="meta-item"><div class="meta-dot dot-blue"></div>Azure Functions v4 · Node.js 22</div>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE -->
+  <div class="section" id="architecture">
+    <div class="section-title">Architecture</div>
+    <h2>How it works</h2>
+    <p>Every Connect app goes through the same flow: Firebase handles Google SSO, and this API handles everything after that — domain validation, role resolution, and permission delivery.</p>
+
+    <div class="flow">
+      <div class="flow-node">
+        <div class="flow-node-label">User</div>
+        <div class="flow-node-name">Google SSO</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-label">Firebase</div>
+        <div class="flow-node-name">ID Token</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node accent">
+        <div class="flow-node-label">connect-auth-api</div>
+        <div class="flow-node-name">GET /auth/session</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-label">Supabase</div>
+        <div class="flow-node-name">Role + Permissions</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-label">Your app</div>
+        <div class="flow-node-name">Session object</div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Token verification</h3>
+          <p>Firebase Admin SDK verifies the ID token cryptographically server-side. Client-side domain checks are not trusted.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Domain restriction</h3>
+          <p>The email extracted from the token must belong to <code style="font-family:var(--mono);font-size:12px;color:var(--accent-text)">@connect.inc</code>. Any other domain returns <code style="font-family:var(--mono);font-size:12px;color:var(--red)">DOMAIN_NOT_ALLOWED</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Agent lookup</h3>
+          <p>The email is matched against the <code style="font-family:var(--mono);font-size:12px;color:var(--text)">agents</code> table in Supabase. No auto-provisioning — unknown users receive <code style="font-family:var(--mono);font-size:12px;color:var(--red)">USER_NOT_FOUND</code>. Admins must create the user first.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>App access validation</h3>
+          <p>The agent's role is verified against the <code style="font-family:var(--mono);font-size:12px;color:var(--text)">roles</code> table for the specific <code style="font-family:var(--mono);font-size:12px;color:var(--text)">app_id</code> sent in the request. A valid user from App A cannot access App B unless explicitly assigned.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h3>Permission resolution</h3>
+          <p>All rows in <code style="font-family:var(--mono);font-size:12px;color:var(--text)">role_permissions</code> matching the role and app are returned as a nested <code style="font-family:var(--mono);font-size:12px;color:var(--text)">permissions</code> object. Changes in Supabase reflect immediately on the next session call — no code changes needed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENV VARS -->
+  <div class="section" id="environments">
+    <div class="section-title">Configuration</div>
+    <h2>Environment variables</h2>
+    <p>Set these as Application Settings in the Azure Function App. Never commit them to source code.</p>
+
+    <table class="env-table">
+      <thead>
+        <tr>
+          <th>Variable</th>
+          <th>Required</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="env-key">FIREBASE_SERVICE_ACCOUNT_JSON</span></td>
+          <td><span class="env-required">required</span></td>
+          <td style="color:var(--text-muted)">Full service account JSON as a single-line string. Download from Firebase Console → Project Settings → Service Accounts. In production, reference from Azure Key Vault.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">SUPABASE_URL</span></td>
+          <td><span class="env-required">required</span></td>
+          <td style="color:var(--text-muted)">Supabase project URL. Found in Project Settings → API.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">SUPABASE_SERVICE_ROLE_KEY</span></td>
+          <td><span class="env-required">required</span></td>
+          <td style="color:var(--text-muted)">Service role key — bypasses RLS. Server-side only. Never expose to client applications.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">ALLOWED_DOMAIN</span></td>
+          <td><span class="env-required">required</span></td>
+          <td style="color:var(--text-muted)">Email domain to enforce. Default: <code style="font-family:var(--mono);font-size:12px;color:var(--accent-text)">connect.inc</code></td>
+        </tr>
+        <tr>
+          <td><span class="env-key">ALLOWED_ORIGINS</span></td>
+          <td><span class="env-required">required</span></td>
+          <td style="color:var(--text-muted)">Comma-separated list of allowed CORS origins. No trailing slashes. Example: <code style="font-family:var(--mono);font-size:11px;color:var(--text)">https://kai-academy.connectlabs.tech,http://localhost:5173</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-warn" style="margin-top:16px">
+      <div class="callout-icon">⚠</div>
+      <div class="callout-text"><strong>CORS origins:</strong> To add a new application, append its domain to <code style="font-family:var(--mono);font-size:12px">ALLOWED_ORIGINS</code> in the Azure App Settings. No redeployment required — the setting takes effect immediately after saving.</div>
+    </div>
+  </div>
+
+  <!-- GET /auth/session -->
+  <div class="section" id="auth-session">
+    <div class="section-title">Endpoints</div>
+
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method GET">GET</span>
+        <span class="endpoint-path">/api/auth/session</span>
+        <span class="endpoint-desc">Resolve full session from Firebase token</span>
+      </div>
+      <div class="endpoint-body">
+        <p>The primary endpoint every Connect app calls on load. Takes a Firebase ID token and an app identifier, and returns everything needed to initialize the session: user info, role, and the complete permission map for that app.</p>
+
+        <h3 style="margin-top:20px">Request headers</h3>
+        <table class="param-table">
+          <thead>
+            <tr>
+              <th>Header</th>
+              <th>Type</th>
+              <th></th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="param-name">Authorization</span></td>
+              <td><span class="param-type">string</span></td>
+              <td><span class="param-req">required</span></td>
+              <td><span class="param-desc">Firebase ID token in Bearer format: <code style="font-family:var(--mono);font-size:12px">Bearer {id_token}</code></span></td>
+            </tr>
+            <tr>
+              <td><span class="param-name">X-App-ID</span></td>
+              <td><span class="param-type">uuid</span></td>
+              <td><span class="param-req">required</span></td>
+              <td><span class="param-desc">UUID of the application from the <code style="font-family:var(--mono);font-size:12px">applications</code> table in Supabase.</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Response · 200 OK</h3>
+        <div class="status-pill status-200">● 200 OK</div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">json</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><code>{
+  <span class="token-key">"user"</span>: {
+    <span class="token-key">"email"</span>: <span class="token-str">"george@connect.inc"</span>,
+    <span class="token-key">"name"</span>: <span class="token-str">"George"</span>,
+    <span class="token-key">"firebase_uid"</span>: <span class="token-str">"abc123xyz"</span>,
+    <span class="token-key">"role"</span>: <span class="token-str">"admin"</span>,
+    <span class="token-key">"country"</span>: <span class="token-str">"Costa Rica"</span>,
+    <span class="token-key">"lane"</span>: <span class="token-str">"Home"</span>
+  },
+  <span class="token-key">"permissions"</span>: {
+    <span class="token-key">"app"</span>: {
+      <span class="token-key">"po_builder"</span>: <span class="token-bool">true</span>,
+      <span class="token-key">"demo_button"</span>: <span class="token-bool">true</span>,
+      <span class="token-key">"dashboard"</span>: <span class="token-bool">true</span>,
+      <span class="token-key">"transcripcion"</span>: <span class="token-bool">true</span>
+    },
+    <span class="token-key">"reportes"</span>: {
+      <span class="token-key">"ver_equipo"</span>: <span class="token-bool">true</span>,
+      <span class="token-key">"ver_propio"</span>: <span class="token-bool">true</span>,
+      <span class="token-key">"coaching"</span>: <span class="token-bool">true</span>,
+      <span class="token-key">"admin_panel"</span>: <span class="token-bool">true</span>,
+      <span class="token-key">"feedback"</span>: <span class="token-bool">true</span>
+    }
+  },
+  <span class="token-key">"app_id"</span>: <span class="token-str">"0ce416a6-d34c-4c94-8758-8a1e862d1c9d"</span>
+}</code></pre>
+        </div>
+
+        <h3 style="margin-top:20px">Using the permissions object</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">javascript</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><code><span class="cm">// After calling /auth/session, check any permission like this:</span>
+<span class="k">function</span> <span class="n">can</span>(session, page, feature) {
+  <span class="k">return</span> !!(session.permissions[page]?.[feature]);
+}
+
+<span class="n">can</span>(session, <span class="s">'app'</span>, <span class="s">'po_builder'</span>);   <span class="cm">// true</span>
+<span class="n">can</span>(session, <span class="s">'reportes'</span>, <span class="s">'coaching'</span>); <span class="cm">// true</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST /auth/validate -->
+    <div class="endpoint" id="auth-validate">
+      <div class="endpoint-header">
+        <span class="method POST">POST</span>
+        <span class="endpoint-path">/api/auth/validate</span>
+        <span class="endpoint-desc">Point-in-time permission check</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Use this for sensitive actions that need fresh authorization without reloading the full session. Verifies the token and checks a single feature flag against the live database.</p>
+
+        <div class="callout callout-info">
+          <div class="callout-icon">ℹ</div>
+          <div class="callout-text"><strong>200 vs 4xx:</strong> A <code style="font-family:var(--mono);font-size:12px">200</code> with <code style="font-family:var(--mono);font-size:12px">allowed: false</code> means the user authenticated correctly but lacks this permission. A <code style="font-family:var(--mono);font-size:12px">4xx</code> means something is wrong with the request or the user's account.</div>
+        </div>
+
+        <h3 style="margin-top:20px">Request headers</h3>
+        <table class="param-table">
+          <thead><tr><th>Header</th><th>Type</th><th></th><th>Description</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="param-name">Authorization</span></td>
+              <td><span class="param-type">string</span></td>
+              <td><span class="param-req">required</span></td>
+              <td><span class="param-desc">Bearer token from Firebase</span></td>
+            </tr>
+            <tr>
+              <td><span class="param-name">X-App-ID</span></td>
+              <td><span class="param-type">uuid</span></td>
+              <td><span class="param-req">required</span></td>
+              <td><span class="param-desc">Application UUID from Supabase</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Request body</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">json</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><code>{
+  <span class="token-key">"page"</span>: <span class="token-str">"app"</span>,
+  <span class="token-key">"feature"</span>: <span class="token-str">"po_builder"</span>
+}</code></pre>
+        </div>
+
+        <h3>Response · 200 OK</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">json</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><code>{ <span class="token-key">"allowed"</span>: <span class="token-bool">true</span> }</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ERRORS -->
+  <div class="section" id="errors">
+    <div class="section-title">Error reference</div>
+    <h2>Error codes</h2>
+    <p>All errors share the same shape: <code style="font-family:var(--mono);font-size:12px;color:var(--text)">{ "error": { "code": string, "message": string } }</code>. Handle errors by <code style="font-family:var(--mono);font-size:12px;color:var(--text)">code</code>, not by message string.</p>
+
+    <div class="error-grid" style="margin-top:16px">
+      <div class="error-grid-header">
+        <span>Code</span>
+        <span>HTTP</span>
+        <span>When it occurs</span>
+      </div>
+      <div class="error-row">
+        <span class="error-code">MISSING_TOKEN</span>
+        <span class="error-status s400">400</span>
+        <span class="error-msg">No Authorization header, or not in Bearer format</span>
+      </div>
+      <div class="error-row">
+        <span class="error-code">MISSING_APP_ID</span>
+        <span class="error-status s400">400</span>
+        <span class="error-msg">X-App-ID header is absent</span>
+      </div>
+      <div class="error-row">
+        <span class="error-code">MISSING_FIELDS</span>
+        <span class="error-status s400">400</span>
+        <span class="error-msg">POST body missing <code style="font-family:var(--mono);font-size:12px">page</code> or <code style="font-family:var(--mono);font-size:12px">feature</code></span>
+      </div>
+      <div class="error-row">
+        <span class="error-code">INVALID_TOKEN</span>
+        <span class="error-status s401">401</span>
+        <span class="error-msg">Firebase token is malformed, expired, or from a different project</span>
+      </div>
+      <div class="error-row">
+        <span class="error-code">REVOKED_TOKEN</span>
+        <span class="error-status s401">401</span>
+        <span class="error-msg">Token was revoked — user signed out from another device</span>
+      </div>
+      <div class="error-row">
+        <span class="error-code">DOMAIN_NOT_ALLOWED</span>
+        <span class="error-status s403">403</span>
+        <span class="error-msg">Email domain is not <code style="font-family:var(--mono);font-size:12px">@connect.inc</code></span>
+      </div>
+      <div class="error-row">
+        <span class="error-code">ORIGIN_NOT_ALLOWED</span>
+        <span class="error-status s403">403</span>
+        <span class="error-msg">Request origin not in ALLOWED_ORIGINS env variable</span>
+      </div>
+      <div class="error-row">
+        <span class="error-code">USER_NOT_FOUND</span>
+        <span class="error-status s403">403</span>
+        <span class="error-msg">Email not found in agents table. Admin must create the user</span>
+      </div>
+      <div class="error-row">
+        <span class="error-code">APP_ACCESS_DENIED</span>
+        <span class="error-status s403">403</span>
+        <span class="error-msg">User's role has no entry in roles table for this app_id</span>
+      </div>
+      <div class="error-row">
+        <span class="error-code">INTERNAL</span>
+        <span class="error-status s500">500</span>
+        <span class="error-msg">Unexpected error — check Application Insights logs</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPABASE SETUP -->
+  <div class="section" id="supabase-setup">
+    <div class="section-title">Integration</div>
+    <h2>Adding a new application</h2>
+    <p>Every new Connect app that wants to use this API needs four rows in Supabase. No code changes required here. Do this in the Supabase Table Editor or via SQL.</p>
+
+    <div class="db-step">
+      <div class="db-step-header">
+        <div class="db-step-num">1</div>
+        <div class="db-step-title">Insert a row in <code style="font-family:var(--mono);font-size:13px">applications</code></div>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">sql</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><code><span class="k">INSERT INTO</span> applications (name, description, app_url, active)
+<span class="k">VALUES</span> (
+  <span class="s">'Helios Calls'</span>,
+  <span class="s">'Browser and playback for call recordings'</span>,
+  <span class="s">'https://helios.connectlabs.tech'</span>,
+  <span class="token-bool">true</span>
+)
+<span class="k">RETURNING</span> id; <span class="cm">-- save this UUID for the next steps</span></code></pre>
+      </div>
+      <p style="font-size:13px;margin-top:8px">Copy the returned UUID. This is your <code style="font-family:var(--mono);font-size:12px;color:var(--accent-text)">X-App-ID</code> for all requests to this app.</p>
+    </div>
+
+    <div class="db-step">
+      <div class="db-step-header">
+        <div class="db-step-num">2</div>
+        <div class="db-step-title">Insert roles for this app in <code style="font-family:var(--mono);font-size:13px">roles</code></div>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">sql</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><code><span class="k">INSERT INTO</span> roles (role_name, app_id, description)
+<span class="k">VALUES</span>
+  (<span class="s">'admin'</span>,    <span class="s">'&lt;your-app-uuid&gt;'</span>, <span class="s">'Full access'</span>),
+  (<span class="s">'agente'</span>,   <span class="s">'&lt;your-app-uuid&gt;'</span>, <span class="s">'Standard agent access'</span>),
+  (<span class="s">'supervisor'</span>,<span class="s">'&lt;your-app-uuid&gt;'</span>, <span class="s">'Team visibility'</span>);</code></pre>
+      </div>
+      <p style="font-size:13px;margin-top:8px">Only insert roles that make sense for your app. A role not listed here will return <code style="font-family:var(--mono);font-size:12px;color:var(--red)">APP_ACCESS_DENIED</code>.</p>
+    </div>
+
+    <div class="db-step">
+      <div class="db-step-header">
+        <div class="db-step-num">3</div>
+        <div class="db-step-title">Define feature flags in <code style="font-family:var(--mono);font-size:13px">role_permissions</code></div>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">sql</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><code><span class="k">INSERT INTO</span> role_permissions (role, page, feature, allowed, app_id)
+<span class="k">VALUES</span>
+  (<span class="s">'admin'</span>,   <span class="s">'app'</span>, <span class="s">'recordings'</span>,  <span class="token-bool">true</span>,  <span class="s">'&lt;your-app-uuid&gt;'</span>),
+  (<span class="s">'admin'</span>,   <span class="s">'app'</span>, <span class="s">'download'</span>,    <span class="token-bool">true</span>,  <span class="s">'&lt;your-app-uuid&gt;'</span>),
+  (<span class="s">'agente'</span>,  <span class="s">'app'</span>, <span class="s">'recordings'</span>,  <span class="token-bool">true</span>,  <span class="s">'&lt;your-app-uuid&gt;'</span>),
+  (<span class="s">'agente'</span>,  <span class="s">'app'</span>, <span class="s">'download'</span>,    <span class="token-bool">false</span>, <span class="s">'&lt;your-app-uuid&gt;'</span>);</code></pre>
+      </div>
+      <p style="font-size:13px;margin-top:8px">Page and feature names are free-form — define them based on your app's structure. Changes take effect immediately on the next <code style="font-family:var(--mono);font-size:12px">/auth/session</code> call.</p>
+    </div>
+
+    <div class="db-step">
+      <div class="db-step-header">
+        <div class="db-step-num">4</div>
+        <div class="db-step-title">Add the origin to <code style="font-family:var(--mono);font-size:13px">ALLOWED_ORIGINS</code></div>
+      </div>
+      <p style="font-size:13px">Go to Azure Portal → connect-it-auth-api → Variables de entorno → ALLOWED_ORIGINS. Append the new app's domain separated by a comma and save. No redeployment needed.</p>
+      <div class="code-block" style="margin-top:12px">
+        <div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><code>https://kai-academy.connectlabs.tech,https://helios.connectlabs.tech,http://localhost:5173</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIENT GUIDE -->
+  <div class="section" id="client-guide">
+    <div class="section-title">Integration</div>
+    <h2>Client guide</h2>
+
+    <h3>Plain JavaScript (SPA)</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">javascript</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><code><span class="k">const</span> AUTH_API = <span class="s">'https://connect-it-auth-api-cjd8hqduekeagnc0.eastus2-01.azurewebsites.net/api'</span>;
+<span class="k">const</span> APP_ID   = <span class="s">'0ce416a6-d34c-4c94-8758-8a1e862d1c9d'</span>;
+
+<span class="k">async function</span> <span class="n">initSession</span>(firebaseUser) {
+  <span class="k">const</span> idToken = <span class="k">await</span> firebaseUser.<span class="n">getIdToken</span>();
+  <span class="k">const</span> res = <span class="k">await</span> <span class="n">fetch</span>(<span class="s">`${AUTH_API}/auth/session`</span>, {
+    headers: {
+      <span class="s">'Authorization'</span>: <span class="s">`Bearer ${idToken}`</span>,
+      <span class="s">'X-App-ID'</span>: APP_ID
+    }
+  });
+  <span class="k">if</span> (!res.ok) {
+    <span class="k">const</span> { error } = <span class="k">await</span> res.<span class="n">json</span>();
+    <span class="k">if</span> (error.code === <span class="s">'USER_NOT_FOUND'</span>) {
+      <span class="n">showError</span>(<span class="s">'Tu cuenta no tiene acceso. Contactá al administrador.'</span>);
+    }
+    <span class="k">throw new</span> Error(error.code);
+  }
+  <span class="k">return</span> res.<span class="n">json</span>(); <span class="cm">// { user, permissions, app_id }</span>
+}
+
+<span class="cm">// Check any permission anywhere in your app:</span>
+<span class="k">const</span> <span class="n">can</span> = (session, page, feature) =>
+  !!(session.permissions[page]?.[feature]);</code></pre>
+    </div>
+
+    <h3 style="margin-top:24px">React / Vite hook</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">javascript</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><code><span class="cm">// hooks/useSession.js</span>
+<span class="k">import</span> { useEffect, useState } <span class="k">from</span> <span class="s">'react'</span>;
+<span class="k">import</span> { getAuth } <span class="k">from</span> <span class="s">'firebase/auth'</span>;
+
+<span class="k">const</span> AUTH_API = <span class="k">import</span>.meta.env.VITE_AUTH_API_URL;
+<span class="k">const</span> APP_ID   = <span class="k">import</span>.meta.env.VITE_APP_ID;
+
+<span class="k">export function</span> <span class="n">useSession</span>() {
+  <span class="k">const</span> [session, setSession] = <span class="n">useState</span>(<span class="token-null">null</span>);
+  <span class="k">const</span> [loading, setLoading] = <span class="n">useState</span>(<span class="token-bool">true</span>);
+  <span class="k">const</span> [error,   setError]   = <span class="n">useState</span>(<span class="token-null">null</span>);
+
+  <span class="n">useEffect</span>(() => {
+    <span class="k">const</span> auth = <span class="n">getAuth</span>();
+    <span class="k">return</span> auth.<span class="n">onAuthStateChanged</span>(<span class="k">async</span> fbUser => {
+      <span class="k">if</span> (!fbUser) { <span class="n">setSession</span>(<span class="token-null">null</span>); <span class="n">setLoading</span>(<span class="token-bool">false</span>); <span class="k">return</span>; }
+      <span class="k">try</span> {
+        <span class="k">const</span> idToken = <span class="k">await</span> fbUser.<span class="n">getIdToken</span>();
+        <span class="k">const</span> res = <span class="k">await</span> <span class="n">fetch</span>(<span class="s">`${AUTH_API}/auth/session`</span>, {
+          headers: { <span class="s">'Authorization'</span>: <span class="s">`Bearer ${idToken}`</span>, <span class="s">'X-App-ID'</span>: APP_ID }
+        });
+        <span class="k">if</span> (!res.ok) <span class="k">throw await</span> res.<span class="n">json</span>();
+        <span class="n">setSession</span>(<span class="k">await</span> res.<span class="n">json</span>());
+      } <span class="k">catch</span> (err) {
+        <span class="n">setError</span>(err?.error?.code || <span class="s">'INTERNAL'</span>);
+      } <span class="k">finally</span> {
+        <span class="n">setLoading</span>(<span class="token-bool">false</span>);
+      }
+    });
+  }, []);
+
+  <span class="k">return</span> { session, loading, error };
+}</code></pre>
+    </div>
+  </div>
+
+  <!-- PLAYGROUND -->
+  <div class="section" id="playground">
+    <div class="section-title">Playground</div>
+    <h2>Try it live</h2>
+    <p>Test the API directly. You need a valid Firebase ID token from an active session to test the full flow. Without one, you can verify the API is reachable and returning the correct error shapes.</p>
+
+    <div class="playground">
+      <div class="playground-header">
+        <span class="playground-title">API Playground</span>
+        <span class="playground-live">live</span>
+      </div>
+      <div class="playground-body">
+        <div class="pg-method-row">
+          <button class="pg-method-btn active-get" id="btn-get" onclick="selectMethod('GET')">GET /auth/session</button>
+          <button class="pg-method-btn" id="btn-post" onclick="selectMethod('POST')">POST /auth/validate</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Base URL</label>
+          <input class="field-input" id="pg-url" value="https://connect-it-auth-api-cjd8hqduekeagnc0.eastus2-01.azurewebsites.net/api" readonly style="color:var(--text-dim)">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Authorization · Bearer token</label>
+          <input class="field-input" id="pg-token" type="password" placeholder="Firebase ID token — paste from getIdToken()">
+          <div class="field-hint">Leave empty to test the MISSING_TOKEN error response</div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">X-App-ID</label>
+          <input class="field-input" id="pg-appid" value="0ce416a6-d34c-4c94-8758-8a1e862d1c9d" placeholder="Application UUID">
+        </div>
+
+        <div id="pg-post-fields" style="display:none">
+          <div class="field-group">
+            <label class="field-label">page</label>
+            <input class="field-input" id="pg-page" value="app" placeholder="e.g. app, reportes">
+          </div>
+          <div class="field-group">
+            <label class="field-label">feature</label>
+            <input class="field-input" id="pg-feature" value="po_builder" placeholder="e.g. po_builder, coaching">
+          </div>
+        </div>
+
+        <button class="pg-send-btn" id="pg-send" onclick="sendRequest()">
+          <span id="pg-send-label">Send request</span>
+        </button>
+
+        <div class="pg-response" id="pg-response" style="display:none">
+          <div class="pg-response-status">
+            <span class="pg-response-code" id="pg-status-code"></span>
+            <span class="pg-response-time" id="pg-time"></span>
+          </div>
+          <div class="pg-response-body" id="pg-response-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<script>
+let currentMethod = 'GET';
+
+function selectMethod(m) {
+  currentMethod = m;
+  document.getElementById('btn-get').className = 'pg-method-btn' + (m === 'GET' ? ' active-get' : '');
+  document.getElementById('btn-post').className = 'pg-method-btn' + (m === 'POST' ? ' active-post' : '');
+  document.getElementById('pg-post-fields').style.display = m === 'POST' ? 'block' : 'none';
+}
+
+async function sendRequest() {
+  const btn = document.getElementById('pg-send');
+  const label = document.getElementById('pg-send-label');
+  btn.disabled = true;
+  label.textContent = 'Sending…';
+
+  const baseUrl = document.getElementById('pg-url').value.trim();
+  const token = document.getElementById('pg-token').value.trim();
+  const appId = document.getElementById('pg-appid').value.trim();
+  const endpoint = currentMethod === 'GET' ? '/auth/session' : '/auth/validate';
+  const url = baseUrl + endpoint;
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  if (appId) headers['X-App-ID'] = appId;
+
+  const opts = { method: currentMethod, headers };
+  if (currentMethod === 'POST') {
+    opts.body = JSON.stringify({
+      page: document.getElementById('pg-page').value.trim(),
+      feature: document.getElementById('pg-feature').value.trim()
+    });
+  }
+
+  const t0 = Date.now();
+  try {
+    const res = await fetch(url, opts);
+    const ms = Date.now() - t0;
+    const data = await res.json();
+
+    const codeEl = document.getElementById('pg-status-code');
+    codeEl.textContent = res.status;
+    codeEl.className = 'pg-response-code ' + (res.ok ? 'status-200' : 'status-4xx');
+    document.getElementById('pg-time').textContent = ms + 'ms';
+    document.getElementById('pg-response-body').textContent = JSON.stringify(data, null, 2);
+    document.getElementById('pg-response').style.display = 'block';
+  } catch(e) {
+    const ms = Date.now() - t0;
+    document.getElementById('pg-status-code').textContent = 'Error';
+    document.getElementById('pg-status-code').className = 'pg-response-code status-4xx';
+    document.getElementById('pg-time').textContent = ms + 'ms';
+    document.getElementById('pg-response-body').textContent = e.message;
+    document.getElementById('pg-response').style.display = 'block';
+  }
+
+  btn.disabled = false;
+  label.textContent = 'Send request';
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 1500);
+  });
+}
+
+// Sidebar active state on scroll
+const sections = document.querySelectorAll('[id]');
+const links = document.querySelectorAll('.sidebar-link');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.sidebar-link[href="#${e.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
